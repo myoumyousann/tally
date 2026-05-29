@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>记账工具</title>
+    <style>
+      :root {
+        color-scheme: light;
+        color: #111;
+        background: #f4f5f7;
+        font-family:
+          'Segoe UI', BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: linear-gradient(180deg, #f7f8fb 0%, #eef1f6 100%);
+      }
+      .container {
+        width: 100%;
+        max-width: 520px;
+        padding: 28px;
+        border-radius: 28px;
+        background: #ffffff;
+        box-shadow: 0 24px 60px rgba(26, 35, 50, 0.08);
+      }
+      header {
+        margin-bottom: 24px;
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: 1.6rem;
+        letter-spacing: 0.02em;
+      }
+      p.description {
+        margin: 0;
+        color: #5f6b7c;
+        line-height: 1.7;
+      }
+      textarea {
+        width: 100%;
+        min-height: 220px;
+        border: 1px solid #e1e6ef;
+        border-radius: 20px;
+        padding: 18px;
+        font-size: 1rem;
+        line-height: 1.6;
+        background: #fafbfc;
+        color: #111;
+        resize: vertical;
+      }
+      .actions {
+        display: grid;
+        gap: 12px;
+        margin-top: 18px;
+      }
+      button {
+        width: 100%;
+        border: none;
+        border-radius: 16px;
+        padding: 15px 18px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          transform 0.18s ease,
+          background-color 0.18s ease,
+          box-shadow 0.18s ease;
+      }
+      button.primary {
+        background: #111316;
+        color: #ffffff;
+        box-shadow: 0 10px 24px rgba(17, 19, 22, 0.14);
+      }
+      button.secondary {
+        background: #f2f5fa;
+        color: #2e3a4b;
+      }
+      button:hover {
+        transform: translateY(-1px);
+      }
+      .output {
+        margin-top: 24px;
+        padding: 18px;
+        border-radius: 20px;
+        background: #f8f9fb;
+        border: 1px solid #e6ebf2;
+        min-height: 140px;
+        white-space: pre-wrap;
+        color: #1d2433;
+        line-height: 1.65;
+      }
+      @media (max-width: 520px) {
+        body {
+          padding: 14px;
+        }
+        .container {
+          padding: 20px;
+        }
+        h1 {
+          font-size: 1.4rem;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <header>
+        <h1>记账工具</h1>
+        <p class="description">
+          粘贴备忘录内容，自动按日期统计数值并计算总计。适合快速整理花销、收入或流水。
+        </p>
+      </header>
+
+      <textarea id="input" placeholder="粘贴你的备忘录..."></textarea>
+
+      <div class="actions">
+        <button class="primary" onclick="calc()">计算</button>
+        <button class="secondary" type="button" onclick="clearInput()">
+          清空
+        </button>
+      </div>
+
+      <div class="output" id="output">结果将在这里显示</div>
+    </div>
+
+    <script>
+      function isDateLine(line) {
+        return /^\d{1,2}(\.\d{1,2})?$/.test(line.trim());
+      }
+
+      function isNumber(line) {
+        return /^-?\d+(\.\d+)?$/.test(line.trim());
+      }
+
+      function calc() {
+        const text = document.getElementById('input').value;
+        const lines = text.split('\n');
+        const result = {};
+        let currentDate = null;
+        let prevEmpty = true;
+
+        for (let line of lines) {
+          line = line.trim();
+          if (!line || line.includes('月')) {
+            prevEmpty = true;
+            continue;
+          }
+          if (isDateLine(line) && prevEmpty) {
+            currentDate = line;
+            if (!result[currentDate]) result[currentDate] = 0;
+          } else if (isNumber(line) && currentDate) {
+            result[currentDate] += parseFloat(line);
+          }
+          prevEmpty = false;
+        }
+
+        let total = 0;
+        let output = '';
+
+        for (const date in result) {
+          output += `${date} = ${result[date].toFixed(2)}\n`;
+          total += result[date];
+        }
+
+        output += `\n总计 = ${total.toFixed(2)}`;
+        document.getElementById('output').innerText = output;
+      }
+
+      function clearInput() {
+        document.getElementById('input').value = '';
+        document.getElementById('output').innerText = '结果将在这里显示';
+      }
+    </script>
+  </body>
+</html>
